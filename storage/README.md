@@ -21,15 +21,19 @@ oats-runs (bucket root)
     tests/<dataset>/<test>/
       *.json, *.txt                             # log, options, task output
       odm_orthophoto/odm_orthophoto.tif
-      odm_dem/*.tif
       odm_georeferencing/odm_georeferenced_model.laz
       odm_report/
       opensfm/stats/{ortho,dsm,dtm}.png         # report previews
+      ...                                       # the test's publish files
 ```
 
-The rest of the output stays on the runner; the allowlist is `PUBLISH_FILTER` in
-`publish_run.sh`. A full run is about 2GB in the store against 50-60GB on the
-runner.
+Three lists decide what is published; everything else stays on the runner:
+
+- `run_filter.txt`: files kept once per run.
+- `test_filter.txt`: files kept for every test that produces them.
+- Each test's `publish` lines in `tests/*.oat`: the outputs that test must
+  produce. The harness checks they exist and records them as the test's `files`
+  in `run_manifest.json`, where `publish_run.sh` reads them.
 
 Each run is stored under its `run_key` from `run_manifest.json`. `index.json` is
 all the viewer reads to find runs:

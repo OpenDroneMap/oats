@@ -1,0 +1,8 @@
+# Files published once per run, relative to the run directory.
+#
+# One path per line. rclone glob patterns are allowed where the names vary
+# between runs. Blank lines and lines # starting with # are ignored.
+
+run_manifest.json
+oats_manifest.tsv
+reports/*.xml

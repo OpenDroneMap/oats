@@ -1,5 +1,6 @@
 DATASET_URL=https://github.com/OpenDroneMap/drone_dataset_noema/archive/master.zip
 
 @test "Default options with GCP and DSM" {
+  publish odm_dem/dsm.tif odm_orthophoto/odm_orthophoto.tif
   $run_test "--gcp /datasets/code/gcp_file.txt --dsm"
 }

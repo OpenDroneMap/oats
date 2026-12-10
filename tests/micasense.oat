@@ -1,27 +1,26 @@
 DATASET_URL=https://github.com/OpenDroneMap/drone_dataset_micasense/archive/main.zip
 
 @test "default with dsm" {
+  publish odm_dem/dsm.tif odm_orthophoto/odm_orthophoto.tif
   $run_test "--dsm --min-num-features 15000 --matcher-type bow"
-  [ -e "$output_dir/odm_dem/dsm.tif" ]
-  [ -e "$output_dir/odm_orthophoto/odm_orthophoto.tif" ]
 }
 
 @test "primary band" {
+  publish odm_orthophoto/odm_orthophoto.tif
   $run_test "--primary-band green --min-num-features 15000 --matcher-type bow"
-  [ -e "$output_dir/odm_orthophoto/odm_orthophoto.tif" ]
 }
 
 @test "fast orthophoto" {
+  publish odm_orthophoto/odm_orthophoto.tif
   $run_test "--fast-orthophoto --min-num-features 15000 --matcher-type bow"
-  [ -e "$output_dir/odm_orthophoto/odm_orthophoto.tif" ]
 }
 
 @test "radiometric calibration camera" {
+  publish odm_orthophoto/odm_orthophoto.tif
   $run_test "--radiometric-calibration camera --fast-orthophoto --min-num-features 15000 --matcher-type bow"
-  [ -e "$output_dir/odm_orthophoto/odm_orthophoto.tif" ]
 }
 
 @test "radiometric calibration camera+sun" {
+  publish odm_orthophoto/odm_orthophoto.tif
   $run_test "--radiometric-calibration camera+sun --fast-orthophoto --min-num-features 15000 --matcher-type bow"
-  [ -e "$output_dir/odm_orthophoto/odm_orthophoto.tif" ]
 }
