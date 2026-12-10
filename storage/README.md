@@ -120,6 +120,9 @@ molecule test
 
 ## Publishing
 
+To publish a job manually, you can use this script. It is normally called
+automatically as part of the github action.
+
 ```sh
 ./publish_run.sh <run_dir> s3://oats-runs --endpoint http://<vm>:3900
 ```
