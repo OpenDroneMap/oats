@@ -24,11 +24,12 @@ oats-runs (bucket root)
       odm_dem/*.tif
       odm_georeferencing/odm_georeferenced_model.laz
       odm_report/
+      opensfm/stats/{ortho,dsm,dtm}.png         # report previews
 ```
 
-Input images, OpenSfM/OpenMVS intermediates, meshes and textures stay on the
-runner; the allowlist is `PUBLISH_FILTER` in `publish_run.sh`. A full run is
-about 2GB in the store against 50-60GB on the runner.
+The rest of the output stays on the runner; the allowlist is `PUBLISH_FILTER` in
+`publish_run.sh`. A full run is about 2GB in the store against 50-60GB on the
+runner.
 
 Each run is stored under its `run_key` from `run_manifest.json`. `index.json` is
 all the viewer reads to find runs:

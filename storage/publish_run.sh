@@ -58,8 +58,7 @@ INDEX_JQ='{
 }'
 
 # rclone filter selecting what is published. First match wins; the final rule
-# drops everything not listed, and rclone does not descend into directories
-# nothing could match, so opensfm/, images/ and submodels/ are never walked.
+# drops everything not listed.
 PUBLISH_FILTER='
 + /run_manifest.json
 + /oats_manifest.tsv
@@ -70,6 +69,7 @@ PUBLISH_FILTER='
 + /tests/*/*/odm_dem/*.tif
 + /tests/*/*/odm_georeferencing/odm_georeferenced_model.laz
 + /tests/*/*/odm_report/**
++ /tests/*/*/opensfm/stats/{ortho,dsm,dtm}.png
 - *
 '
 

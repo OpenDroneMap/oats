@@ -4,7 +4,7 @@ all:
   hosts:
     oats-store:
       ansible_host: oats-vm.lan  # VM hostname or IP
-      ansible_user: ubuntu       # SSH username (needs sudo)
+      ansible_user: ubuntu       # SSH username (needs sudo, must not match oats_service_user)
 
       # Set the nginx vhost so the store is accessible via HTTP.
       oats_public_hostname: oats-store.opendronemap.org
