@@ -4,7 +4,8 @@
 # store's index.json. Idempotent per run key. See storage/README.md.
 #
 # Only the files named in run_filter.txt, test_filter.txt and each test's
-# publish lines are published.
+# publish lines are published. files.json then lists every file stored for the
+# run.
 #
 # Usage:
 #   publish_run.sh <run_dir> <s3_url> --endpoint URL
@@ -16,8 +17,8 @@
 #
 # Options:
 #   --endpoint URL   S3 endpoint, e.g. http://127.0.0.1:3900 (required)
-#   --reindex        Rebuild index.json from the manifests already in the
-#                    store, without publishing a run
+#   --reindex        Rebuild every run's files.json and index.json from what
+#                    is already in the store, without publishing a run
 #   -h, --help       Show this help
 #
 # S3 credentials are read from the environment:
@@ -90,6 +91,36 @@ run_key_of() {
 	[ -n "$key" ] || die "Could not determine run key"
 
 	echo "$key"
+}
+
+# Lists every file stored under a run key, with its size, as files.json in that
+# key. It is assembled locally and checked before upload: a failed listing must
+# not replace the file list with an empty one. Prints the number of files.
+write_file_list() {
+	local key="$1" list="$CFG/files.json" count
+
+	rclone lsjson -R --files-only --no-mimetype --no-modtime "$STORE/$key" \
+		| jq -c '[.[] | {path: .Path, size: .Size} | select(.path != "files.json")] | sort_by(.path)' > "$list"
+	count=$(jq 'length' "$list")
+	[ "$count" -gt 0 ] || die "Listed no files under $key; leaving files.json alone"
+
+	rclone rcat "$STORE/$key/files.json" < "$list"
+	echo "$count"
+}
+
+# Rewrites files.json for every run in the store: each directory holding a
+# run_manifest.json. Prints the number of runs.
+write_all_file_lists() {
+	local keys="$CFG/keys" key count=0
+
+	rclone lsf -R --files-only --include 'run_manifest.json' "$STORE" \
+		| sed 's|/\?run_manifest\.json$||' > "$keys"
+	while read -r key; do
+		write_file_list "$key" > /dev/null
+		count=$((count + 1))
+	done < "$keys"
+
+	echo "$count"
 }
 
 # The manifests in the store are the source of truth and index.json is derived
@@ -170,6 +201,8 @@ export RCLONE_S3_NO_CHECK_BUCKET=true
 STORE=":s3:${TARGET#s3://}"
 
 if $REINDEX; then
+	listed=$(write_all_file_lists)
+	echo "Rebuilt files.json for $listed runs"
 	count=$(reindex)
 	echo "Rebuilt $TARGET/index.json ($count runs)"
 	exit 0
@@ -179,7 +212,8 @@ RUN_KEY=$(run_key_of "$RUN_DIR")
 write_filter "$RUN_DIR" > "$CFG/filter"
 # --delete-excluded also trims anything a fuller earlier publish left behind.
 rclone sync "$RUN_DIR" "$STORE/$RUN_KEY" --filter-from "$CFG/filter" --delete-excluded
+files=$(write_file_list "$RUN_KEY")
 count=$(reindex "$RUN_KEY")
 
-echo "Published run $RUN_KEY to $TARGET/$RUN_KEY"
+echo "Published run $RUN_KEY to $TARGET/$RUN_KEY ($files files)"
 echo "Regenerated $TARGET/index.json ($count runs)"
