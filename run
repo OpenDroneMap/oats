@@ -134,6 +134,23 @@ build_branches(){
 	cd ..
 }
 
+# Adds an existence check for every file the test's publish lines name.
+add_publish_checks(){
+	awk '
+		$1 == "@test" {
+			n = 0
+		}
+		$1 == "publish" {
+			for (i = 2; i <= NF; i++) paths[++n] = $i
+		}
+		{ print }
+		$1 == "run_test" {
+			for (i = 1; i <= n; i++) printf "  [ -e \"$output_dir/%s\" ]\n", paths[i]
+			n = 0
+		}
+	'
+}
+
 build_tests(){
 	rm -f tests/build/*.bats
 
@@ -147,13 +164,9 @@ build_tests(){
 		echo "load functions" > $out_file
 
 		# Replace calls to $run_test with run_test appended by a tag parameter
-		sed "s/\$run_test\(.*\)/run_test\1 \"$TAG\"/g" $test_file >> $out_file
-
-		# Add BATS_TEST_BASENAME to each test case description
-		#sed -i.bak "s/@test \"\(.*\)\"/@test \"\1 (\$BATS_BASENAME\)\"/g" $out_file
+		sed "s/\$run_test\(.*\)/run_test\1 \"$TAG\"/g" $test_file | add_publish_checks >> $out_file
 	done
 
-	#rm tests/build/*.bak
 	cp functions.bash tests/build/
 }
 

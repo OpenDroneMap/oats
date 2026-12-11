@@ -15,21 +15,34 @@ holding only the primary outputs:
 oats-runs (bucket root)
   index.json                                    # every run, newest first
   <odm_git_short>/<image_key12>/<timestamp>/    # one self-contained run
+    files.json                                  # every file stored for the run
     run_manifest.json
     oats_manifest.tsv
     reports/*.xml
     tests/<dataset>/<test>/
       *.json, *.txt                             # log, options, task output
       odm_orthophoto/odm_orthophoto.tif
-      odm_dem/*.tif
       odm_georeferencing/odm_georeferenced_model.laz
       odm_report/
       opensfm/stats/{ortho,dsm,dtm}.png         # report previews
+      ...                                       # the test's publish files
 ```
 
-The rest of the output stays on the runner; the allowlist is `PUBLISH_FILTER` in
-`publish_run.sh`. A full run is about 2GB in the store against 50-60GB on the
-runner.
+Three lists decide what is published; everything else stays on the runner:
+
+- `run_filter.txt`: files kept once per run.
+- `test_filter.txt`: files kept for every test that produces them.
+- Each test's `publish` lines in `tests/*.oat`: the outputs that test must
+  produce. The harness checks they exist and records them as the test's `files`
+  in `run_manifest.json`, where `publish_run.sh` reads them.
+
+After the upload, `publish_run.sh` lists the run's key in the store and writes
+`files.json`: every file stored for the run, with its size in bytes, sorted by
+path:
+
+```json
+[ {"path": "oats_manifest.tsv", "size": 1304}, ... ]
+```
 
 Each run is stored under its `run_key` from `run_manifest.json`. `index.json` is
 all the viewer reads to find runs:
@@ -131,8 +144,8 @@ automatically as part of the github action.
 Idempotent per run key. Needs `rclone`, `jq`, and `AWS_ACCESS_KEY_ID` /
 `AWS_SECRET_ACCESS_KEY`. See `--help`.
 
-`index.json` is derived from the run manifests, so `--reindex` rebuilds it from
-whatever is already in the store.
+`index.json` and each run's `files.json` are derived from what the store holds,
+so `--reindex` rebuilds them without uploading or deleting any run files.
 
 ## Credentials
 

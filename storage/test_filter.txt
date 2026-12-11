@@ -1,0 +1,30 @@
+# Files published for most tests, relative to the test's output directory.
+#
+# Files not found are ignored.
+#
+# One path per line. rclone glob patterns are allowed where the names vary
+# between runs. Blank lines and lines starting with # are ignored.
+
+# Written by the harness
+task_output.txt
+
+# ODM's record of the run
+log.json
+options.json
+benchmark.txt
+images.json
+img_list.txt
+cameras.json
+
+# Report
+odm_report/report.pdf
+odm_report/stats.json
+odm_report/shots.geojson
+odm_report/camera_mappings.npz
+opensfm/stats/ortho.png
+opensfm/stats/dsm.png
+opensfm/stats/dtm.png
+
+# Primary outputs
+odm_orthophoto/odm_orthophoto.tif
+odm_georeferencing/odm_georeferenced_model.laz
