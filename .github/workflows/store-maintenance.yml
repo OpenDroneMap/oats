@@ -1,0 +1,39 @@
+# Removes a run from the artifact store, or rebuilds its index.json, from the
+# Actions tab. It shares the OATS concurrency group so it never rebuilds the
+# index while a suite run is publishing.
+
+name: Store maintenance
+
+on:
+  workflow_dispatch:
+    inputs:
+      remove:
+        description: Run key to remove, e.g. <rev>/<img>/<timestamp>. Leave empty to only rebuild index.json.
+        type: string
+        default: ''
+
+concurrency:
+  group: oats-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  maintenance:
+    if: vars.OATS_STORE_ENDPOINT != ''
+    runs-on: self-hosted
+    timeout-minutes: 10
+    steps:
+      - name: Checkout OATS
+        uses: actions/checkout@v7
+
+      - name: Update the store
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.OATS_STORE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.OATS_STORE_SECRET_ACCESS_KEY }}
+          ENDPOINT: ${{ vars.OATS_STORE_ENDPOINT }}
+          RUN_KEY: ${{ inputs.remove }}
+        run: |
+          if [ -n "$RUN_KEY" ]; then
+            storage/publish_run.sh --remove "$RUN_KEY" s3://oats-runs --endpoint "$ENDPOINT"
+          else
+            storage/publish_run.sh --reindex s3://oats-runs --endpoint "$ENDPOINT"
+          fi

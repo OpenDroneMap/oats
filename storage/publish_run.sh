@@ -11,6 +11,7 @@
 # Usage:
 #   publish_run.sh <run_dir> <s3_url> --endpoint URL
 #   publish_run.sh --reindex <s3_url> --endpoint URL
+#   publish_run.sh --remove <run_key> <s3_url> --endpoint URL
 #
 #   <run_dir>   A run directory containing run_manifest.json, e.g.
 #               results/runs/<rev>/<img>/<timestamp>
@@ -20,6 +21,8 @@
 #   --endpoint URL   S3 endpoint, e.g. http://127.0.0.1:3900 (required)
 #   --reindex        Rebuild index.json from the manifests already in the
 #                    store, without publishing a run
+#   --remove KEY     Delete the run stored under KEY, e.g.
+#                    <rev>/<img>/<timestamp>, and rebuild index.json
 #   -h, --help       Show this help
 #
 # S3 credentials are read from the environment:
@@ -111,12 +114,14 @@ reindex() {
 
 ENDPOINT=""
 REINDEX=false
+REMOVE=""
 positional=()
 
 while [ $# -gt 0 ]; do
 	case "$1" in
 		--endpoint) ENDPOINT="$2"; shift 2;;
 		--reindex) REINDEX=true; shift;;
+		--remove) REMOVE="$2"; shift 2;;
 		-h|--help) usage 0;;
 		-*) echo "Unknown option: $1" >&2; usage 1;;
 		*) positional+=("$1"); shift;;
@@ -124,7 +129,7 @@ while [ $# -gt 0 ]; do
 done
 
 RUN_DIR=""
-if $REINDEX; then
+if $REINDEX || [ -n "$REMOVE" ]; then
 	[ ${#positional[@]} -eq 1 ] || usage 1
 	TARGET="${positional[0]}"
 else
@@ -162,6 +167,21 @@ export RCLONE_S3_NO_CHECK_BUCKET=true
 
 # :s3:bucket[/prefix] from s3://bucket[/prefix]
 STORE=":s3:${TARGET#s3://}"
+
+# A key with an empty, . or .. segment could resolve to a parent of the run,
+# so only an exact stored run is accepted.
+if [ -n "$REMOVE" ]; then
+	case "/$REMOVE/" in
+		*//*|*/./*|*/../*) die "Invalid run key: $REMOVE";;
+	esac
+	files=$(rclone lsf --files-only --max-depth 1 "$STORE/$REMOVE" 2>/dev/null || true)
+	grep -qx run_manifest.json <<< "$files" || die "No run stored under $REMOVE"
+	rclone purge "$STORE/$REMOVE"
+	count=$(reindex)
+	echo "Removed run $REMOVE from $TARGET"
+	echo "Regenerated $TARGET/index.json ($count runs)"
+	exit 0
+fi
 
 if $REINDEX; then
 	count=$(reindex)
