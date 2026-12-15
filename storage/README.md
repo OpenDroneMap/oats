@@ -13,6 +13,7 @@ holding only the primary outputs:
 
 ```
 oats-runs (bucket root)
+  index.html, viewer.js, style.css              # the run viewer, from viewer/
   index.json                                    # every run, newest first
   <odm_git_short>/<image_key12>/<timestamp>/    # one self-contained run
     files.json                                  # every file stored for the run

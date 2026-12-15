@@ -42,12 +42,14 @@ on:
       - '**.md'
       - docs/**
       - LICENSE
+      - viewer/**
   pull_request:
     branches: [master]
     paths-ignore:
       - '**.md'
       - docs/**
       - LICENSE
+      - viewer/**
   repository_dispatch:
     types: [odm-image-published]
 

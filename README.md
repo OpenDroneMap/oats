@@ -124,6 +124,15 @@ This command will copy all odm_orthophoto.tif files from all test cases into `/m
 to the artifact store, which serves it read-only for the comparison viewer. See
 [`storage/README.md`](storage/README.md).
 
+### Run viewer
+
+The run viewer at <https://oats-store.opendronemap.org/> lists every run in the
+store, newest first.
+
+The viewer is three static files in `viewer/`. A push to master that touches
+`viewer/` deploys it to the store. If you need more files you have to add them
+to the `--include` list in [viewer.yml](.github/workflows/viewer.yml).
+
 ## Roadmap
 
 We have great plans for OATS. Some of them include:

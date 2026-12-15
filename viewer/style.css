@@ -1,0 +1,26 @@
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0 auto;
+  max-width: 1500px;
+  padding: 0 16px 48px;
+  font-family: system-ui, sans-serif;
+  line-height: 1.4;
+}
+
+#status:empty {
+  display: none;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 4px 10px;
+  border-bottom: 1px solid #8884;
+  text-align: left;
+}
