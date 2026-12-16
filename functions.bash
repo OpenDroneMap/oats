@@ -1,5 +1,18 @@
 BATS_BASENAME=$(basename $BATS_TEST_FILENAME .bats)
 
+publish_files=()
+
+# Names files this test must produce as paths relative to its output directory.
+#
+# Each file is checked for existence as part of the test and uploaded to the
+# oats-store as a result.
+#
+# Use plain paths, with no spaces, quotes, globs or braces. A path
+# ending in / names a directory and publishes everything under it.
+publish(){
+	publish_files+=("$@")
+}
+
 run_test(){
 	options="$1"
 	tag="$2"
@@ -89,11 +102,13 @@ odm_tool(){
 teardown(){
 	[ -n "${odm_status:-}" ] || return 0
 
+	# The last column holds the files named with publish, separated by spaces.
 	if [ -n "${OATS_MANIFEST:-}" ]; then
-		printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+		printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
 			"$tag" "$dataset" "$BATS_TEST_DESCRIPTION" "$output_dir" "$odm_status" \
 			"${wall_time_s:-0}" "${result_dir_bytes:-0}" \
-			"$([ -n "${BATS_TEST_COMPLETED:-}" ] && echo pass || echo fail)" >> "$OATS_MANIFEST"
+			"$([ -n "${BATS_TEST_COMPLETED:-}" ] && echo pass || echo fail)" \
+			"${publish_files[*]}" >> "$OATS_MANIFEST"
 	fi
 }
 

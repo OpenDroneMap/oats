@@ -58,7 +58,7 @@ print_summary(){
 			IFS=$'\t' read -r dataset rc elapsed <<< "$row"
 			[ "$rc" -eq 0 ] && continue
 			found=0
-			while IFS=$'\t' read -r _ d test out status _ _ result; do
+			while IFS=$'\t' read -r _ d test out status _ _ result _; do
 				[ "$d" == "$dataset" ] && [ "$result" == "fail" ] || continue
 				found=1
 				if [ "$status" != "0" ]; then
@@ -96,7 +96,8 @@ write_run_manifest(){
 			odm_exit_status: (.[4] | tonumber? // null),
 			wall_time_s: (.[5] | tonumber? // 0),
 			result_dir_bytes: (.[6] | tonumber? // 0),
-			passed: (.[7] == "pass") })' "$OATS_MANIFEST")
+			passed: (.[7] == "pass"),
+			files: ((.[8] // "") | split(" ") | map(select(length > 0))) })' "$OATS_MANIFEST")
 
 	datasets=$(printf '%s\n' "${RESULTS[@]}" | jq -Rs 'split("\n") |
 		map(select(length > 0) | split("\t") | {
