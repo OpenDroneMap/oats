@@ -1,26 +1,25 @@
 DATASET_URL=https://github.com/OpenDroneMap/drone_dataset_brighton_beach/archive/master.zip
 
 @test "default with dsm and dtm" {
+  publish odm_dem/dsm.tif odm_dem/dtm.tif odm_orthophoto/odm_orthophoto.tif
   $run_test "--dsm --dtm"
-  [ -e "$output_dir/odm_dem/dsm.tif" ]
-  [ -e "$output_dir/odm_dem/dtm.tif" ]
-  [ -e "$output_dir/odm_orthophoto/odm_orthophoto.tif" ]
   [ -e "$output_dir/log.json" ]
 }
 
 @test "fast orthophoto" {
+  publish odm_orthophoto/odm_orthophoto.tif
   $run_test "--fast-orthophoto"
-  [ -e "$output_dir/odm_orthophoto/odm_orthophoto.tif" ]
 }
 
 @test "planar with 3d tiles" {
+  publish 3d_tiles/
   $run_test "--sfm-algorithm planar --3d-tiles --no-gpu"
-  [ -e "$output_dir/3d_tiles" ]
 }
 
 @test "sampling" {
+  publish odm_orthophoto/odm_orthophoto.tif
+  publish odm_georeferencing/odm_georeferenced_model.laz
   $run_test "--pc-classify --pc-filter 0 --pc-sample 0.01"
-  [ -e "$output_dir/odm_orthophoto/odm_orthophoto.tif" ]
 }
 
 # Every ODM flag that is a boolean path toggle or an additive output, to cover
@@ -38,38 +37,45 @@ DATASET_URL=https://github.com/OpenDroneMap/drone_dataset_brighton_beach/archive
 #   --skip-report                drops report outputs
 #   --orthophoto-cutline turns --crop on by itself (ODM sets it to 0.01).
 @test "all flags" {
+  # Produced without any flag
+  publish odm_orthophoto/odm_orthophoto.tif
+  publish odm_georeferencing/odm_georeferenced_model.laz
+
+  # --gltf
+  publish odm_texturing/odm_textured_model_geo.glb
+
+  # --orthophoto-png, --orthophoto-kmz, --orthophoto-cutline
+  publish odm_orthophoto/odm_orthophoto.png
+  publish odm_orthophoto/odm_orthophoto.kmz
+  publish odm_orthophoto/cutline.gpkg
+
+  # --pc-las, --pc-csv, --pc-copc
+  publish odm_georeferencing/odm_georeferenced_model.las
+  publish odm_georeferencing/odm_georeferenced_model.csv
+  publish odm_georeferencing/odm_georeferenced_model.copc.laz
+
+  # --dsm, --dtm
+  publish odm_dem/dsm.tif odm_dem/dtm.tif
+
+  # --dem-euclidean-map
+  publish odm_dem/dsm.euclideand.tif odm_dem/dtm.euclideand.tif
+
+  # --tiles
+  publish orthophoto_tiles/ dsm_tiles/ dtm_tiles/
+
   $run_test "--dsm --dtm --gltf --tiles --orthophoto-png --orthophoto-kmz --orthophoto-cutline --orthophoto-no-tiled --pc-las --pc-csv --pc-copc --pc-rectify --pc-skip-geometric --dem-euclidean-map --use-3dmesh --texturing-keep-unseen-faces --texturing-skip-global-seam-leveling --build-overviews --auto-boundary --use-hybrid-bundle-adjustment --use-fixed-camera-params"
-
-  [ -e "$output_dir/odm_texturing/odm_textured_model_geo.glb" ]
-
-  [ -e "$output_dir/odm_orthophoto/odm_orthophoto.tif" ]
-  [ -e "$output_dir/odm_orthophoto/odm_orthophoto.png" ]
-  [ -e "$output_dir/odm_orthophoto/odm_orthophoto.kmz" ]
-  [ -e "$output_dir/odm_orthophoto/cutline.gpkg" ]
-
-  [ -e "$output_dir/odm_georeferencing/odm_georeferenced_model.laz" ]
-  [ -e "$output_dir/odm_georeferencing/odm_georeferenced_model.las" ]
-  [ -e "$output_dir/odm_georeferencing/odm_georeferenced_model.csv" ]
-  [ -e "$output_dir/odm_georeferencing/odm_georeferenced_model.copc.laz" ]
-
-  [ -e "$output_dir/odm_dem/dsm.tif" ]
-  [ -e "$output_dir/odm_dem/dtm.tif" ]
-  [ -e "$output_dir/odm_dem/dsm.euclideand.tif" ]
-  [ -e "$output_dir/odm_dem/dtm.euclideand.tif" ]
-
-  [ -e "$output_dir/orthophoto_tiles" ]
-  [ -e "$output_dir/dsm_tiles" ]
-  [ -e "$output_dir/dtm_tiles" ]
 
   odm_tool gdalinfo /dataset/odm_orthophoto/odm_orthophoto.tif | grep -q Overviews
 }
 
 @test "GeoTIFF alignment" {
+  publish opensfm/stats/codem/registration.json
+  publish opensfm/stats/codem/dsm_feature_matches.png
   $run_test "--align /datasets/code/dsm.tif --skip-3dmodel"
-  [ -e "$output_dir/opensfm/stats/codem/registration.json" ]
 }
 
 @test "LAZ alignment" {
+  publish opensfm/stats/codem/registration.json
+  publish opensfm/stats/codem/dsm_feature_matches.png
   $run_test "--align /datasets/code/model.laz --skip-3dmodel"
-  [ -e "$output_dir/opensfm/stats/codem/registration.json" ]
 }

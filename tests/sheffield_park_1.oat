@@ -2,7 +2,7 @@ DATASET_URL=https://github.com/OpenDroneMap/drone_dataset_sheffield_park_1/archi
 
 
 @test "with rolling shutter correction" {
+  publish odm_orthophoto/odm_orthophoto.tif
   $run_test "--rolling-shutter"
   [ -e "$output_dir/opensfm/rs_done.txt" ]
-  [ -e "$output_dir/odm_orthophoto/odm_orthophoto.tif" ]
 }
