@@ -12,7 +12,7 @@ DATASET_URL=https://github.com/OpenDroneMap/drone_dataset_brighton_beach/archive
 }
 
 @test "planar with 3d tiles" {
-  publish 3d_tiles/
+  publish 3d_tiles/ 3d_tiles/model/tileset.json 3d_tiles/pointcloud/tileset.json
   $run_test "--sfm-algorithm planar --3d-tiles --no-gpu"
 }
 
