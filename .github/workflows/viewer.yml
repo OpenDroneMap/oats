@@ -1,0 +1,46 @@
+# Deploys the run viewer in viewer/ to the root of the artifact store, beside
+# index.json, so the store's web endpoint serves it.
+
+name: Viewer
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - viewer/**
+  workflow_dispatch:
+
+concurrency:
+  group: viewer-${{ github.repository }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/master' && vars.OATS_STORE_ENDPOINT != ''
+    runs-on: self-hosted
+    timeout-minutes: 10
+    steps:
+      - name: Checkout OATS
+        uses: actions/checkout@v7
+
+      # Never use `rclone sync` here: it would delete every stored run.
+      - name: Copy the viewer to the store
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.OATS_STORE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.OATS_STORE_SECRET_ACCESS_KEY }}
+          RCLONE_S3_PROVIDER: Other
+          RCLONE_S3_ENDPOINT: ${{ vars.OATS_STORE_ENDPOINT }}
+          RCLONE_S3_REGION: garage
+          RCLONE_S3_ENV_AUTH: 'true'
+          RCLONE_S3_NO_CHECK_BUCKET: 'true'
+        run: |
+          set -euo pipefail
+          export RCLONE_CONFIG="$RUNNER_TEMP/rclone.conf"
+          : > "$RCLONE_CONFIG"
+          rclone copy viewer :s3:oats-runs \
+            --max-depth 1 \
+            --include index.html --include viewer.js --include style.css \
+            --verbose
